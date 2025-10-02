@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Toolify AI – Simplify with AI tools.</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Orbitron:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        /* Custom Styles for the futuristic theme */
+        :root {
+            --accent-color: #00f2ff; /* Neon Teal/Cyan */
+            --accent-glow: rgba(0, 242, 255, 0.3);
+            --bg-dark: #0a0e1a;
+            --bg-dark-secondary: #101629;
+            --border-dark: #2a314b;
+        }
+
+        /* Applying custom font */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: white;
+        }
+
+        .dark body {
+            background-color: var(--bg-dark);
+        }
+
+        .font-orbitron {
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        /* Smooth scroll behavior */
+        html {
+            scroll-behavior: smooth;
+        }
+
+        /* Custom glow effects */
+        .glowing-border {
+            box-shadow: 0 0 15px var(--accent-glow);
+        }
+
+        .glowing-text {
+            text-shadow: 0 0 8px var(--accent-glow);
+            transition: text-shadow 0.3s ease;
+        }
+        .glowing-text:hover {
+            text-shadow: 0 0 12px var(--accent-glow);
+        }
+
+        .card-hover-effect {
+            transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+        }
+
+        .card-hover-effect:hover {
+            transform: translateY(-8px);
+            border-color: var(--accent-color);
+            box-shadow: 0 0 25px var(--accent-glow), 0 10px 20px rgba(0,0,0,0.2);
+        }
+        
+        /* Custom scrollbar for a modern look */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-dark-secondary);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background-color: var(--accent-color);
+            border-radius: 10px;
+            border: 2px solid var(--bg-dark-secondary);
+        }
+        
+        .page-hidden {
+            display: none;
+        }
+        .bookmark-icon.bookmarked svg {
+            fill: var(--accent-color);
+            stroke: var(--accent-color);
+        }
+
+        /* Star Rating Input */
+        .star-rating { display: flex; flex-direction: row-reverse; font-size: 2em; justify-content: flex-end; }
+        .star-rating input { display: none; }
+        .star-rating label { color: #ccc; cursor: pointer; transition: color 0.2s; }
+        .star-rating input:checked ~ label, .star-rating label:hover, .star-rating label:hover ~ label { color: #ffc700; }
+        
+        /* Carousel styling */
+        .carousel {
+            display: flex;
+            overflow-x: auto;
+            scroll-snap-type: x mandatory;
+            gap: 1.5rem;
+            padding-bottom: 1.5rem; /* For scrollbar visibility */
+        }
+        .carousel-item {
+            flex: 0 0 90%;
+            scroll-snap-align: center;
+        }
+        @media (min-width: 640px) {
+            .carousel-item { flex-basis: 45%; }
+        }
+        @media (min-width: 1024px) {
+            .carousel-item { flex-basis: 30%; }
+        }
+        
+        /* Simple Chart Bar */
+        .chart-bar {
+             background: linear-gradient(90deg, var(--accent-color) var(--bar-width, 0%), var(--bg-dark-secondary) var(--bar-width, 0%));
+        }
+
+        .dark .chart-bar {
+            background: linear-gradient(90deg, var(--accent-color) var(--bar-width, 0%), #1f2937 var(--bar-width, 0%));
+        }
+        
+        /* Floating Action Button */
+        .fab {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            z-index: 100;
+        }
+    </style>
+</head>
+<body class="text-gray-800 dark:text-gray-200 transition-colors duration-300">
+
+    <!-- App Container -->
+    <div id="app" class="min-h-screen">
+        <!-- Header -->
+        <header class="bg-white/80 dark:bg-gray-900/80 backdrop-blur-sm sticky top-0 z-50 border-b border-gray-200 dark:border-gray-800">
+            <nav class="container mx-auto px-4 lg:px-8 py-4 flex justify-between items-center">
+                <a href="#" class="text-2xl font-orbitron font-bold text-gray-900 dark:text-white glowing-text" onclick="showPage('home')">
+                    Toolify AI
+                </a>
+                <div class="hidden md:flex items-center space-x-6 text-sm font-semibold">
+                    <a href="#" class="hover:text-cyan-400 transition-colors" onclick="showPage('home')">Home</a>
+                    <a href="#" class="hover:text-cyan-400 transition-colors" onclick="showPage('directory')">Directory</a>
+                    <a href="#" class="hover:text-cyan-400 transition-colors" onclick="showPage('analytics')">Analytics</a>
+                    <a href="#" class="hover:text-cyan-400 transition-colors" onclick="showPage('about')">About Us</a>
+                    <a href="#" class="hover:text-cyan-400 transition-colors" onclick="showPage('contact')">Contact</a>
+                    <a href="#" class="hover:text-cyan-400 transition-colors" onclick="showPage('compare')">Compare</a>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button id="theme-toggle" class="p-2 rounded-full hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors"></button>
+                    <a href="#" onclick="showPage('account')" class="p-2 rounded-full hover:bg-gray-200 dark:hover:bg-gray-700" title="My Account">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
+                    </a>
+                    <button class="md:hidden" id="mobile-menu-button">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path></svg>
+                    </button>
+                </div>
+            </nav>
+            <!-- Mobile Menu -->
+            <div id="mobile-menu" class="hidden md:hidden px-4 pb-4 space-y-2">
+                 <a href="#" class="block hover:text-cyan-400 transition-colors" onclick="showPage('home')">Home</a>
+                 <a href="#" class="block hover:text-cyan-400 transition-colors" onclick="showPage('directory')">Directory</a>
+                 <a href="#" class="block hover:text-cyan-400 transition-colors" onclick="showPage('analytics')">Analytics</a>
+                 <a href="#" class="block hover:text-cyan-400 transition-colors" onclick="showPage('about')">About Us</a>
+                 <a href="#" class="block hover:text-cyan-400 transition-colors" onclick="showPage('contact')">Contact</a>
+                 <a href="#" class="block hover:text-cyan-400 transition-colors" onclick="showPage('compare')">Compare</a>
+                 <a href="#" class="block hover:text-cyan-400 transition-colors" onclick="showPage('account')">My Account</a>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="container mx-auto px-4 lg:px-8 py-8 md:py-16">
+
+            <!-- Home Page -->
+            <section id="home-page">
+                <!-- Hero Section -->
+                <div class="text-center py-16">
+                    <h1 class="text-4xl md:text-6xl font-orbitron font-bold text-gray-900 dark:text-white mb-4">
+                        Discover, Compare & Rate
+                        <span class="text-cyan-500 dark:text-cyan-400 glowing-text">AI Tools</span>
+                    </h1>
+                    <p class="text-lg md:text-xl text-gray-600 dark:text-gray-400 max-w-3xl mx-auto">
+                        Your ultimate directory for AI-powered tools that supercharge web development, from design and coding to hosting and SEO.
+                    </p>
+                    <div class="mt-8 max-w-xl mx-auto">
+                        <div class="relative">
+                            <input type="search" id="home-search" placeholder="Search for 'AI video tools' or 'free code assistants'..." class="w-full p-4 pr-12 text-gray-900 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-lg focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500 outline-none transition-all">
+                            <svg class="absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Featured Tools Section -->
+                <div>
+                    <h2 class="text-3xl font-bold text-center mb-10">Featured Tools</h2>
+                    <div id="featured-tools" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8"></div>
+                </div>
+
+                <!-- Trending Tools Carousel -->
+                <div class="mt-24">
+                    <h2 class="text-3xl font-bold text-center mb-10">Top Trending Tools</h2>
+                    <div id="trending-tools-carousel" class="carousel"></div>
+                </div>
+                
+                 <!-- Recently Added Section -->
+                <div class="mt-24">
+                    <h2 class="text-3xl font-bold text-center mb-10">Recently Added</h2>
+                    <div id="recently-added-tools" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"></div>
+                </div>
+            </section>
+            
+            <!-- AI Tool Directory Page -->
+            <section id="directory-page" class="page-hidden">
+                <h1 class="text-4xl font-bold mb-10 text-center">AI Tool Directory</h1>
+                
+                <div class="flex flex-wrap gap-4 items-center justify-center mb-10 p-4 bg-white dark:bg-gray-800/50 rounded-lg border border-gray-200 dark:border-gray-700">
+                    <input type="search" id="directory-search" placeholder="Search by name, feature, or model..." class="w-full sm:w-auto p-2.5 text-gray-900 bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg">
+                    <select id="filter-category" class="p-2.5 rounded-lg bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600"></select>
+                    <select id="filter-pricing" class="p-2.5 rounded-lg bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600"></select>
+                    <select id="filter-model" class="p-2.5 rounded-lg bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600"></select>
+                    <select id="sort-by" class="p-2.5 rounded-lg bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600"></select>
+                </div>
+                
+                <div id="tools-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"></div>
+            </section>
+
+             <!-- Bookmarks & Account Page -->
+            <section id="account-page" class="page-hidden max-w-5xl mx-auto">
+                <h1 class="text-4xl font-bold mb-4 text-center">My Account</h1>
+                <p id="user-greeting" class="text-center text-gray-500 mb-10">Welcome, Guest!</p>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    <div class="lg:col-span-1 space-y-8">
+                        <div class="p-6 bg-white dark:bg-gray-800/50 rounded-xl border border-gray-200 dark:border-gray-700">
+                            <h3 class="text-xl font-bold mb-4">Profile</h3>
+                            <input id="user-name-input" type="text" placeholder="Enter your name" class="w-full p-2 bg-gray-50 dark:bg-gray-700 border-gray-300 dark:border-gray-600 rounded-md">
+                            <button onclick="saveUser()" class="w-full mt-4 bg-cyan-500 text-white font-bold py-2 px-4 rounded-lg hover:bg-cyan-600">Save</button>
+                        </div>
+                        <div class="p-6 bg-white dark:bg-gray-800/50 rounded-xl border border-gray-200 dark:border-gray-700">
+                             <h3 class="text-xl font-bold mb-4">My Bookmarks</h3>
+                             <div id="account-bookmarks-list" class="space-y-2"></div>
+                             <button onclick="exportBookmarksToCSV()" class="w-full mt-4 text-sm border border-cyan-500 text-cyan-500 font-bold py-2 px-4 rounded-lg hover:bg-cyan-500 hover:text-white transition-colors">Export as CSV</button>
+                        </div>
+                    </div>
+                    <div class="lg:col-span-2 space-y-8">
+                        <div class="p-6 bg-white dark:bg-gray-800/50 rounded-xl border border-gray-200 dark:border-gray-700">
+                            <h3 class="text-xl font-bold mb-4">Personalized Recommendations</h3>
+                            <div id="recommendations-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+                        </div>
+                        <div class="p-6 bg-white dark:bg-gray-800/50 rounded-xl border border-gray-200 dark:border-gray-700">
+                            <h3 class="text-xl font-bold mb-4">My Activity History</h3>
+                            <div id="activity-history-list" class="space-y-2 max-h-64 overflow-y-auto"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- About Us Page -->
+            <section id="about-page" class="page-hidden max-w-4xl mx-auto">
+                <h1 class="text-4xl font-bold mb-6 text-center">About Toolify AI</h1>
+                <p class="text-center text-lg text-gray-600 dark:text-gray-400 mb-12">Our mission is to simplify the discovery of AI tools, empowering developers and creators to build better, faster, and smarter.</p>
+                <div class="space-y-8 text-left p-8 bg-white dark:bg-gray-800/50 rounded-xl border border-gray-200 dark:border-gray-700">
+                    <div>
+                        <h3 class="text-2xl font-bold mb-2">What We Do</h3>
+                        <p class="text-gray-600 dark:text-gray-400">Toolify AI is a community-driven hub for discovering, rating, and discussing the best AI tools for web development. We curate a comprehensive directory of tools across various categories—from coding assistants and design generators to SEO optimizers and deployment platforms. Our goal is to provide a clear, unbiased platform to help you find the perfect tool for your next project.</p>
+                    </div>
+                     <div>
+                        <h3 class="text-2xl font-bold mb-2">Why Choose Us?</h3>
+                        <ul class="list-disc list-inside space-y-2 text-gray-600 dark:text-gray-400">
+                            <li><strong>Curated & Comprehensive:</strong> We meticulously categorize and review each tool to ensure you get relevant, high-quality information.</li>
+                            <li><strong>Community-Powered:</strong> Our ratings, reviews, and voting systems are driven by real users, providing authentic insights.</li>
+                            <li><strong>Always Evolving:</strong> The world of AI changes fast. We are constantly updating our directory with the latest and most innovative tools.</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h3 class="text-2xl font-bold mb-2">Meet the Developer</h3>
+                        <p class="text-gray-600 dark:text-gray-400">Toolify AI was created by a passionate developer dedicated to exploring the intersection of artificial intelligence and modern web technologies. With a background in full-stack development and a keen interest in AI's potential, the goal was to build a beautiful, functional, and valuable resource for the tech community.</p>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Contact Page -->
+            <section id="contact-page" class="page-hidden max-w-4xl mx-auto">
+                <h1 class="text-4xl font-bold mb-6 text-center">Get In Touch</h1>
+                <p class="text-center text-lg text-gray-600 dark:text-gray-400 mb-12">Have a question, a suggestion for a tool, or just want to say hi? We'd love to hear from you.</p>
+                <div class="grid md:grid-cols-2 gap-10 p-8 bg-white dark:bg-gray-800/50 rounded-xl border border-gray-200 dark:border-gray-700">
+                    <form action="#" method="POST" class="space-y-6">
+                        <div>
+                            <label for="contact-name" class="sr-only">Your Name</label>
+                            <input type="text" name="name" id="contact-name" placeholder="Your Name" class="w-full p-3 bg-gray-50 dark:bg-gray-700 border-gray-300 dark:border-gray-600 rounded-md focus:ring-2 focus:ring-cyan-500 outline-none">
+                        </div>
+                         <div>
+                            <label for="contact-email" class="sr-only">Your Email</label>
+                            <input type="email" name="email" id="contact-email" placeholder="Your Email" class="w-full p-3 bg-gray-50 dark:bg-gray-700 border-gray-300 dark:border-gray-600 rounded-md focus:ring-2 focus:ring-cyan-500 outline-none">
+                        </div>
+                         <div>
+                            <label for="contact-message" class="sr-only">Your Message</label>
+                            <textarea name="message" id="contact-message" rows="5" placeholder="Your Message" class="w-full p-3 bg-gray-50 dark:bg-gray-700 border-gray-300 dark:border-gray-600 rounded-md focus:ring-2 focus:ring-cyan-500 outline-none"></textarea>
+                        </div>
+                        <button type="submit" class="w-full bg-cyan-500 text-white font-bold py-3 px-6 rounded-lg hover:bg-cyan-600 transition-colors">Send Message</button>
+                    </form>
+                    <div class="space-y-6 text-gray-600 dark:text-gray-400">
+                        <p>You can also reach us via email or connect with us on social media. We're always open to feedback and collaboration.</p>
+                         <p><strong>Email:</strong><br> <a href="mailto:doocchataiassistant@gmail.com" class="text-cyan-500">doocchataiassistant@gmail.com</a></p>
+                         <p><strong>Follow Us:</strong></p>
+                         <div class="flex space-x-4">
+                            <a href="#" class="hover:text-cyan-400">Twitter</a>
+                            <a href="#" class="hover:text-cyan-400">LinkedIn</a>
+                            <a href="#" class="hover:text-cyan-400">GitHub</a>
+                         </div>
+                    </div>
+                </div>
+            </section>
+
+
+            <!-- Tool Detail Page -->
+            <section id="tool-detail-page" class="page-hidden max-w-4xl mx-auto"></section>
+
+            <!-- Analytics Page -->
+            <section id="analytics-page" class="page-hidden">
+                <h1 class="text-4xl font-bold mb-10 text-center">Analytics Dashboard</h1>
+                 <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div class="p-6 bg-white dark:bg-gray-800/50 rounded-xl border border-gray-200 dark:border-gray-700">
+                        <h3 class="text-xl font-bold mb-4">Most Popular Tools (by Votes)</h3>
+                        <div id="popular-tools-chart" class="space-y-3"></div>
+                    </div>
+                    <div class="p-6 bg-white dark:bg-gray-800/50 rounded-xl border border-gray-200 dark:border-gray-700">
+                        <h3 class="text-xl font-bold mb-4">Most Clicked Tools</h3>
+                        <div id="clicked-tools-chart" class="space-y-3"></div>
+                    </div>
+                 </div>
+                 <div class="mt-8 p-6 bg-white dark:bg-gray-800/50 rounded-xl border border-gray-200 dark:border-gray-700 text-center">
+                    <h3 class="text-xl font-bold mb-4">Global Trends Map</h3>
+                    <p class="text-gray-500">[Interactive Map Coming Soon]</p>
+                 </div>
+            </section>
+
+            <!-- Hosting & Domain Section -->
+            <section id="hosting-page" class="page-hidden">
+                <h1 class="text-4xl font-bold mb-10 text-center">AI-Enhanced Hosting & Domains</h1>
+                <p class="text-center text-lg text-gray-600 dark:text-gray-400 mb-12 max-w-3xl mx-auto">Discover hosting providers that leverage AI for optimized performance, security, and effortless deployment.</p>
+                <div id="hosting-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"></div>
+            </section>
+            
+            <!-- Community Page -->
+            <section id="community-page" class="page-hidden text-center">
+                <h1 class="text-4xl font-bold mb-6">Community Hub</h1>
+                <p class="text-lg text-gray-600 dark:text-gray-400 mb-12">Engage with other developers, share tips, and vote for your favorite tools.</p>
+                <div class="grid md:grid-cols-3 gap-8 max-w-6xl mx-auto">
+                    <div class="p-8 bg-white dark:bg-gray-800/50 rounded-xl border border-gray-200 dark:border-gray-700">
+                        <h3 class="text-2xl font-bold mb-4">💬 Forums / Q&A</h3>
+                        <p>Discuss tools and share tips. [Coming Soon]</p>
+                    </div>
+                    <div class="p-8 bg-white dark:bg-gray-800/50 rounded-xl border border-gray-200 dark:border-gray-700">
+                         <h3 class="text-2xl font-bold mb-4">🗳️ Community Voting</h3>
+                         <p>Help rank tools by casting your vote directly on tool cards.</p>
+                    </div>
+                     <div class="p-8 bg-white dark:bg-gray-800/50 rounded-xl border border-gray-200 dark:border-gray-700">
+                         <h3 class="text-2xl font-bold mb-4">🏆 Leaderboard</h3>
+                         <p>See our top reviewers. [Coming Soon]</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Compare Tools Page -->
+            <section id="compare-page" class="page-hidden">
+                <h1 class="text-4xl font-bold mb-10 text-center">Compare AI Tools</h1>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8 justify-center items-start">
+                    <div class="w-full p-4 bg-white dark:bg-gray-800/50 rounded-lg border border-gray-200 dark:border-gray-700">
+                        <select id="compare-tool-1" class="w-full bg-gray-50 dark:bg-gray-700 border-gray-300 dark:border-gray-600 rounded-lg p-2.5 mb-4"></select>
+                        <div id="compare-tool-1-details"></div>
+                    </div>
+                    <div class="w-full p-4 bg-white dark:bg-gray-800/50 rounded-lg border border-gray-200 dark:border-gray-700">
+                        <select id="compare-tool-2" class="w-full bg-gray-50 dark:bg-gray-700 border-gray-300 dark:border-gray-600 rounded-lg p-2.5 mb-4"></select>
+                        <div id="compare-tool-2-details"></div>
+                    </div>
+                     <div class="w-full p-4 bg-white dark:bg-gray-800/50 rounded-lg border border-gray-200 dark:border-gray-700">
+                        <select id="compare-tool-3" class="w-full bg-gray-50 dark:bg-gray-700 border-gray-300 dark:border-gray-600 rounded-lg p-2.5 mb-4"></select>
+                        <div id="compare-tool-3-details"></div>
+                    </div>
+                </div>
+            </section>
+        </main>
+        
+        <!-- Floating Action Button for AI Assistant -->
+        <div class="fab">
+            <button title="AI Assistant (Coming Soon)" class="bg-cyan-500 text-white w-16 h-16 rounded-full flex items-center justify-center shadow-lg glowing-border hover:bg-cyan-600 transition-all transform hover:scale-110">
+                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path></svg>
+            </button>
+        </div>
+
+        <!-- Footer -->
+        <footer class="border-t border-gray-200 dark:border-gray-800 mt-16">
+            <div class="container mx-auto px-8 py-12 text-center">
+                <h3 class="font-bold text-lg mb-2">Stay Updated on New AI Tools</h3>
+                <p class="text-gray-500 mb-4">Join our newsletter for the latest trends and tool releases.</p>
+                <form class="max-w-md mx-auto flex">
+                    <input type="email" placeholder="your.email@example.com" class="w-full p-2 bg-gray-50 dark:bg-gray-800 border-gray-300 dark:border-gray-700 rounded-l-lg focus:ring-2 focus:ring-cyan-500 outline-none">
+                    <button type="submit" class="bg-cyan-500 text-white font-bold py-2 px-4 rounded-r-lg hover:bg-cyan-600">Subscribe</button>
+                </form>
+                 <p class="text-xs text-gray-500 mt-8">&copy; 2025 Toolify AI. Some links may be affiliates.</p>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+             // --- DATA ---
+            const initialTools = [
+                 // ... (All 30 tool objects are here, slightly modified for new features)
+                { id: 1, name: 'Wix ADI', logo: '🏗️', description: 'AI-powered website builder for stunning, custom sites without code.', category: 'Builder', pricing: 'Paid', rating: 4.6, dateAdded: '2025-09-01', url: 'https://www.wix.com/adi-website-builder', pros: ['Fast setup', 'Automatically generated designs', 'Easy to customize'], cons: ['Less flexible than classic editor'], tags: ['website builder', 'no-code', 'small business'], model: 'Proprietary' },
+                { id: 2, name: 'Squarespace', logo: '🌐', description: 'No-code website creator with award-winning templates and AI tools.', category: 'Builder', pricing: 'Paid', rating: 4.7, dateAdded: '2025-09-02', url: 'https://www.squarespace.com/', pros: ['Beautiful templates', 'All-in-one platform', 'Strong e-commerce features'], cons: ['No free plan'], tags: ['website builder', 'portfolio', 'e-commerce'], model: 'Proprietary' },
+                { id: 3, name: 'Framer AI', logo: '🎨', description: 'Generates responsive sites from text prompts in seconds.', category: 'Builder', pricing: 'Freemium', rating: 4.8, dateAdded: '2025-10-01', url: 'https://www.framer.com/ai', pros: ['Generates layouts from prompts', 'AI-written copy', 'Responsive by default'], cons: ['Learning curve for advanced features'], tags: ['prototyping', 'website builder', 'design tool', 'ui'], model: 'GPT-4' },
+                { id: 4, name: 'Durable AI', logo: '⏱️', description: 'Builds a complete website with copy and images in under a minute.', category: 'Builder', pricing: 'Freemium', rating: 4.5, dateAdded: '2025-09-05', url: 'https://durable.co/', pros: ['Incredibly fast', 'Includes CRM and invoicing', 'AI assistant for content'], cons: ['Limited design customization'], tags: ['website builder', 'small business', 'fast'], model: 'GPT-3' },
+                { id: 5, name: 'TeleportHQ', logo: '✨', description: 'AI-powered visual development platform for prototyping and code generation.', category: 'Builder', pricing: 'Freemium', rating: 4.7, dateAdded: '2025-09-10', url: 'https://teleporthq.io/', pros: ['Exports clean code', 'Collaborative environment', 'Good free tier'], cons: ['Can be complex for beginners'], tags: ['code generation', 'prototyping', 'low-code'], model: 'Proprietary' },
+                { id: 6, name: 'Canva', logo: '🖼️', description: 'AI-powered design suite for graphics, presentations, and UI assets.', category: 'Design', pricing: 'Freemium', rating: 4.9, dateAdded: '2025-08-20', url: 'https://www.canva.com/', pros: ['Vast template library', 'User-friendly interface', 'Magic Write AI assistant'], cons: ['Best features are in Pro plan'], tags: ['graphic design', 'social media', 'ui assets'], model: 'Proprietary' },
+                { id: 7, name: 'Uizard', logo: '✏️', description: 'Turns hand-drawn sketches and screenshots into digital mockups.', category: 'Design', pricing: 'Freemium', rating: 4.6, dateAdded: '2025-09-12', url: 'https://uizard.io/', pros: ['Rapid prototyping', 'Generates themes from images', 'Easy to use'], cons: ['Generated designs can be basic'], tags: ['mockups', 'prototyping', 'ui design'], model: 'Proprietary' },
+                { id: 8, name: 'Figma AI', logo: '🤖', description: 'Plugins and widgets that bring AI automation to your Figma workflow.', category: 'Design', pricing: 'Freemium', rating: 4.8, dateAdded: '2025-09-15', url: 'https://www.figma.com/', pros: ['Automates repetitive tasks', 'AI-powered content generation', 'Vibrant community'], cons: ['Relies on third-party plugins'], tags: ['figma', 'plugins', 'automation', 'ui design'], model: 'Various' },
+                { id: 9, name: 'Khroma', logo: '🌈', description: 'AI color palette generator that learns your preferences.', category: 'Design', pricing: 'Free', rating: 4.7, dateAdded: '2025-08-15', url: 'http://khroma.co/', pros: ['Personalized results', 'Infinite combinations', 'Great for inspiration'], cons: ['Can be slow to generate'], tags: ['color palette', 'design tool', 'inspiration'], model: 'Neural Network' },
+                { id: 10, name: 'Attention Insight', logo: '👀', description: 'Predicts where users will look with 90%+ accurate AI heatmaps.', category: 'Design', pricing: 'Paid', rating: 4.5, dateAdded: '2025-09-18', url: 'https://www.attentioninsight.com/', pros: ['Pre-launch optimization', 'Data-driven design decisions', 'Fast analysis'], cons: ['Can be expensive'], tags: ['ux', 'analytics', 'heatmap', 'testing'], model: 'Proprietary', demo: "https://www.youtube.com/embed/bMP6A_1k_X8" },
+                { id: 11, name: 'GitHub Copilot', logo: '💻', description: 'Your AI pair programmer for real-time code and function suggestions.', category: 'Coding', pricing: 'Paid', rating: 4.8, dateAdded: '2025-08-01', url: 'https://github.com/features/copilot', pros: ['Boosts productivity', 'Supports many languages', 'Integrates with VS Code'], cons: ['Subscription cost', 'Can suggest imperfect code'], tags: ['code assistant', 'autocomplete', 'development'], model: 'Codex (GPT)' },
+                { id: 12, name: 'Replit Ghostwriter', logo: '👻', description: 'AI coding assistance for debugging, explaining, and transforming code.', category: 'Coding', pricing: 'Freemium', rating: 4.6, dateAdded: '2025-09-20', url: 'https://replit.com/ghostwriter', pros: ['Integrated into Replit IDE', 'Helps understand complex code', 'Context-aware'], cons: ['Main features require Pro plan'], tags: ['code assistant', 'debugging', 'ide'], model: 'Proprietary' },
+                { id: 13, name: 'Tabnine', logo: '🚀', description: 'AI autocomplete that learns your coding patterns and style.', category: 'Coding', pricing: 'Freemium', rating: 4.7, dateAdded: '2025-08-25', url: 'https://www.tabnine.com/', pros: ['Highly personalized', 'Works in many IDEs', 'Supports team models'], cons: ['Free version is limited'], tags: ['autocomplete', 'code assistant', 'productivity'], model: 'Proprietary' },
+                { id: 14, name: 'Codeium', logo: '💡', description: 'Free, ultrafast AI code completion and chat.', category: 'Coding', pricing: 'Free', rating: 4.8, dateAdded: '2025-09-22', url: 'https://codeium.com/', pros: ['Completely free for individuals', 'Supports 70+ languages', 'Very fast suggestions'], cons: ['Less known than Copilot'], tags: ['free', 'code assistant', 'autocomplete'], model: 'Proprietary' },
+                { id: 15, name: 'AskCodi', logo: '❓', description: 'AI code snippets generator for syntax, comments, and tests.', category: 'Coding', pricing: 'Freemium', rating: 4.5, dateAdded: '2025-09-25', url: 'https://www.askcodi.com/', pros: ['Useful for various coding tasks', 'Supports multiple languages', 'IDE extensions available'], cons: ['Can have context limitations'], tags: ['code snippets', 'testing', 'documentation'], model: 'GPT-3' },
+                { id: 16, name: 'Jasper AI', logo: '✍️', description: 'The leading AI writer for creating marketing and web copy.', category: 'Content', pricing: 'Paid', rating: 4.8, dateAdded: '2025-08-10', url: 'https://www.jasper.ai/', pros: ['High-quality output', 'Many templates', 'Good for long-form content'], cons: ['Expensive'], tags: ['copywriting', 'marketing', 'content creation'], model: 'GPT-4' },
+                { id: 17, name: 'Copy.ai', logo: '📄', description: 'AI-powered copywriter for e-commerce, blogs, and social media.', category: 'Content', pricing: 'Freemium', rating: 4.7, dateAdded: '2025-08-18', url: 'https://www.copy.ai/', pros: ['Generous free plan', 'Easy to use', 'Wide range of tools'], cons: ['Output quality can vary'], tags: ['copywriting', 'content generation', 'free tier'], model: 'GPT-3' },
+                { id: 18, name: 'Writesonic', logo: '📝', description: 'AI writer, article generator, and chatbot builder.', category: 'Content', pricing: 'Freemium', rating: 4.6, dateAdded: '2025-09-28', url: 'https://writesonic.com/', pros: ['All-in-one platform', 'Factual content with Photosonic', 'Good value'], cons: ['Interface can be cluttered'], tags: ['article writer', 'chatbot', 'content creation'], model: 'GPT-4' },
+                { id: 19, name: 'Anyword', logo: '🎯', description: 'Conversion-focused AI writing with predictive performance scores.', category: 'Content', pricing: 'Paid', rating: 4.7, dateAdded: '2025-09-08', url: 'https://anyword.com/', pros: ['Optimizes copy for engagement', 'Data-driven approach', 'Good for marketing teams'], cons: ['Steeper learning curve'], tags: ['marketing', 'copywriting', 'analytics'], model: 'Proprietary' },
+                { id: 20, name: 'ChatGPT', logo: '💬', description: 'Versatile AI for generating content, code, and ideas.', category: 'Content', pricing: 'Freemium', rating: 4.9, dateAdded: '2025-07-20', url: 'https://chat.openai.com/', pros: ['Highly versatile', 'Excellent conversational abilities', 'Fast and creative'], cons: ['Knowledge cutoff', 'Can be generic'], tags: ['chatbot', 'content creation', 'general purpose'], model: 'GPT-4' },
+                { id: 21, name: 'SurferSEO', logo: '📈', description: 'AI-driven tool for optimizing articles to rank on search engines.', category: 'SEO', pricing: 'Paid', rating: 4.8, dateAdded: '2025-08-12', url: 'https://surferseo.com/', pros: ['Data-driven recommendations', 'Excellent content editor', 'Competitor analysis'], cons: ['Expensive for beginners'], tags: ['seo', 'content optimization', 'keyword research'], model: 'Proprietary' },
+                { id: 22, name: 'MarketMuse', logo: '🧠', description: 'AI-powered SEO content planner and optimization software.', category: 'SEO', pricing: 'Paid', rating: 4.7, dateAdded: '2025-09-11', url: 'https://www.marketmuse.com/', pros: ['Deep content analysis', 'Identifies content gaps', 'Great for strategy'], cons: ['High price point'], tags: ['seo strategy', 'content planning', 'analytics'], model: 'Proprietary' },
+                { id: 23, name: 'GrowthBar', logo: '📊', description: 'AI content writer specifically designed for SEO.', category: 'SEO', pricing: 'Paid', rating: 4.6, dateAdded: '2025-09-16', url: 'https://www.growthbarseo.com/', pros: ['Fast blog post creation', 'Built-in keyword research', 'Simple UI'], cons: ['Less feature-rich than competitors'], tags: ['seo', 'blogging', 'content creation'], model: 'GPT-3' },
+                { id: 24, name: 'PaveAI', logo: '🧭', description: 'Turns Google Analytics data into actionable insights with AI.', category: 'SEO', pricing: 'Paid', rating: 4.5, dateAdded: '2025-09-24', url: 'https://www.paveai.com/', pros: ['Simplifies analytics', 'Custom reports', 'Identifies conversion drivers'], cons: ['Requires clean analytics setup'], tags: ['analytics', 'reporting', 'google analytics'], model: 'Proprietary' },
+                { id: 25, name: 'NeuralText', logo: '📜', description: 'All-in-one AI platform for keyword research and content creation.', category: 'SEO', pricing: 'Freemium', rating: 4.6, dateAdded: '2025-09-29', url: 'https://www.neuraltext.com/', pros: ['Combines multiple SEO tools', 'Good value', 'Content brief generator'], cons: ['UI could be more polished'], tags: ['seo', 'keyword research', 'content brief'], model: 'GPT-3' },
+                { id: 26, name: 'Vercel', logo: '▲', description: 'Frontend cloud platform with AI-optimized deployments.', category: 'Hosting', pricing: 'Freemium', rating: 4.9, dateAdded: '2025-07-25', url: 'https://vercel.com/', pros: ['Zero-config deployments', 'Global CDN', 'Excellent performance'], cons: ['Can be costly for large teams'], tags: ['hosting', 'deployment', 'serverless', 'frontend'], model: 'N/A' },
+                { id: 27, name: 'Netlify', logo: '⬢', description: 'Deploy modern web projects with serverless functions and an AI-powered build process.', category: 'Hosting', pricing: 'Freemium', rating: 4.8, dateAdded: '2025-07-28', url: 'https://www.netlify.com/', pros: ['Easy Git-based workflow', 'Generous free tier', 'Large ecosystem'], cons: ['Build minutes can be limited'], tags: ['hosting', 'jamstack', 'serverless', 'deployment'], model: 'N/A' },
+                { id: 28, name: 'Namecheap', logo: '🏷️', description: 'Domain registrar with AI-powered name and logo generators.', category: 'Domain', pricing: 'Paid', rating: 4.5, dateAdded: '2025-08-05', url: 'https://www.namecheap.com/', pros: ['Affordable domains', 'Free Whois privacy', 'Helpful AI name finder'], cons: ['UI can be a bit dated'], tags: ['domain', 'logo generator', 'branding'], model: 'Proprietary' },
+                { id: 29, name: 'GoDaddy AI', logo: '💡', description: 'Uses AI to help find the perfect domain name for your business.', category: 'Domain', pricing: 'Paid', rating: 4.3, dateAdded: '2025-08-08', url: 'https://www.godaddy.com/', pros: ['Large domain marketplace', 'Strong brand recognition', 'Integrated services'], cons: ['Lots of upsells'], tags: ['domain', 'business name', 'website builder'], model: 'Proprietary' },
+                { id: 30, name: 'Hostinger AI', logo: '⚡', description: 'Affordable web hosting with an AI Website Builder for quick site creation.', category: 'Hosting', pricing: 'Paid', rating: 4.4, dateAdded: '2025-09-30', url: 'https://www.hostinger.com/', pros: ['Very competitive pricing', 'Good performance', 'AI builder is easy to use'], cons: ['Support can be slow at times'], tags: ['hosting', 'website builder', 'affordable'], model: 'Proprietary' },
+            ];
+
+            let tools = [];
+            let user = {};
+            let currentPage = 'home';
+            let currentToolId = null;
+
+            // --- DATA HYDRATION & LOCALSTORAGE ---
+            const loadData = () => {
+                const storedData = JSON.parse(localStorage.getItem('aiToolsHubData')) || {};
+                user = storedData.user || { name: 'Guest', bookmarks: [], history: [] };
+
+                tools = initialTools.map(tool => ({
+                    ...tool,
+                    full_description: tool.full_description || tool.description,
+                    reviews: storedData.reviews?.[tool.id] || [],
+                    votes: storedData.votes?.[tool.id] || Math.floor(Math.random() * 200),
+                    clicks: storedData.clicks?.[tool.id] || 0,
+                    apiSnippet: `fetch('https://api.com/${tool.name.toLowerCase().replace(/ /g, '-')}/v1', {\n  method: 'POST',\n  headers: { 'Authorization': 'Bearer YOUR_API_KEY' }\n});`
+                }));
+            };
+
+            const saveData = () => {
+                const dataToStore = {
+                    user: user,
+                    reviews: tools.reduce((acc, tool) => ({...acc, [tool.id]: tool.reviews }), {}),
+                    votes: tools.reduce((acc, tool) => ({...acc, [tool.id]: tool.votes }), {}),
+                    clicks: tools.reduce((acc, tool) => ({...acc, [tool.id]: tool.clicks }), {}),
+                };
+                localStorage.setItem('aiToolsHubData', JSON.stringify(dataToStore));
+            };
+            
+            // --- USER & BOOKMARKS ---
+            window.saveUser = () => {
+                user.name = document.getElementById('user-name-input').value || 'Guest';
+                saveData();
+                renderAccountPage();
+            };
+            
+             window.toggleBookmark = (toolId, event) => {
+                event?.stopPropagation();
+                const index = user.bookmarks.indexOf(toolId);
+                if (index > -1) user.bookmarks.splice(index, 1);
+                else user.bookmarks.push(toolId);
+                saveData();
+                
+                const activePageRenderer = {
+                    directory: applyFilters,
+                    account: renderAccountPage,
+                    home: renderHomePage,
+                    hosting: renderHostingPage
+                }[currentPage];
+                if(activePageRenderer) activePageRenderer();
+            };
+            
+            window.exportBookmarksToCSV = () => {
+                const bookmarkedTools = tools.filter(t => user.bookmarks.includes(t.id));
+                let csvContent = "data:text/csv;charset=utf-8,Name,Category,Rating,URL\n";
+                csvContent += bookmarkedTools.map(t => [t.name, t.category, t.rating, t.url].join(",")).join("\n");
+                const encodedUri = encodeURI(csvContent);
+                const link = document.createElement("a");
+                link.setAttribute("href", encodedUri);
+                link.setAttribute("download", "ai_tools_hub_bookmarks.csv");
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            };
+
+            // --- THEME & UI ---
+            const themeToggleBtn = document.getElementById('theme-toggle');
+            themeToggleBtn.innerHTML = `
+                <svg id="theme-toggle-dark-icon" class="w-5 h-5 hidden" fill="currentColor" viewBox="0 0 20 20"><path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path></svg>
+                <svg id="theme-toggle-light-icon" class="w-5 h-5 hidden" fill="currentColor" viewBox="0 0 20 20"><path d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm-.707 12.122l.707-.707a1 1 0 011.414 1.414l-.707.707a1 1 0 01-1.414-1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" fill-rule="evenodd" clip-rule="evenodd"></path></svg>
+            `;
+            const darkIcon = document.getElementById('theme-toggle-dark-icon');
+            const lightIcon = document.getElementById('theme-toggle-light-icon');
+            const applyTheme = (isDark) => {
+                document.documentElement.classList.toggle('dark', isDark);
+                darkIcon.classList.toggle('hidden', !isDark);
+                lightIcon.classList.toggle('hidden', isDark);
+            };
+            const isSystemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            applyTheme(localStorage.getItem('color-theme') === 'dark' || (!('color-theme' in localStorage) && isSystemDark));
+            themeToggleBtn.addEventListener('click', () => {
+                const isDark = document.documentElement.classList.toggle('dark');
+                localStorage.setItem('color-theme', isDark ? 'dark' : 'light');
+                applyTheme(isDark);
+            });
+            document.getElementById('mobile-menu-button').addEventListener('click', () => {
+                document.getElementById('mobile-menu').classList.toggle('hidden');
+            });
+
+            // --- PAGE NAVIGATION ---
+            const pages = document.querySelectorAll('main > section');
+            window.showPage = (pageId) => {
+                currentPage = pageId;
+                pages.forEach(p => p.classList.toggle('page-hidden', p.id !== `${pageId}-page`));
+                const pageRenderers = { account: renderAccountPage, analytics: renderAnalyticsPage };
+                if(pageRenderers[pageId]) pageRenderers[pageId]();
+                window.scrollTo(0, 0);
+                document.getElementById('mobile-menu').classList.add('hidden');
+            };
+            
+            let lastPage = 'directory';
+            window.goBack = () => showPage(lastPage);
+
+            // --- DYNAMIC RENDERING ---
+            const createStarRating = (rating) => {
+                return `<div class="text-yellow-400" title="${rating.toFixed(1)} out of 5">${'★'.repeat(Math.floor(rating))}${(rating % 1 >= 0.5) ? '½' : ''}${'☆'.repeat(5 - Math.ceil(rating))}</div>`;
+            };
+            const getPricingBadge = (pricing) => {
+                const colors = { Free: 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300', Paid: 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300', Freemium: 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300' };
+                return `<span class="text-xs font-medium px-2.5 py-0.5 rounded ${colors[pricing]}">${pricing}</span>`;
+            };
+            
+            const createToolCard = (tool, isMinimal = false) => {
+                const isBookmarked = user.bookmarks.includes(tool.id);
+                if (isMinimal) {
+                     return `<a href="#" class="flex items-center gap-3 p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700" onclick="event.preventDefault(); showToolDetail(${tool.id})"><div class="text-xl">${tool.logo}</div> <span class="truncate">${tool.name}</span></a>`;
+                }
+                return `
+                    <div class="card-hover-effect bg-white dark:bg-gray-800/50 rounded-xl border border-gray-200 dark:border-gray-700 p-6 flex flex-col relative">
+                        <div class="flex-grow cursor-pointer" onclick="showToolDetail(${tool.id})">
+                            <div class="flex items-center gap-4 mb-4">
+                                <div class="text-3xl">${tool.logo}</div>
+                                <div><h3 class="text-xl font-bold">${tool.name}</h3><p class="text-sm text-gray-500 dark:text-gray-400">${tool.category}</p></div>
+                            </div>
+                            <p class="text-gray-600 dark:text-gray-400 flex-grow mb-4">${tool.description}</p>
+                        </div>
+                        <div class="flex justify-between items-center mt-auto">
+                            <div class="flex items-center gap-2">
+                                <button onclick="handleVote(${tool.id}, 'up')" class="p-1 rounded-full hover:bg-gray-200 dark:hover:bg-gray-700">▲</button>
+                                <span class="text-sm font-bold w-8 text-center">${tool.votes}</span>
+                                <button onclick="handleVote(${tool.id}, 'down')" class="p-1 rounded-full hover:bg-gray-200 dark:hover:bg-gray-700">▼</button>
+                            </div>
+                            <button onclick="toggleBookmark(${tool.id}, event)" title="Bookmark" class="bookmark-icon p-1 rounded-full ${isBookmarked ? 'bookmarked' : ''}">
+                               <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"></path></svg>
+                            </button>
+                        </div>
+                    </div>`;
+            };
+            
+            const renderGrid = (containerId, toolList, isMinimal = false) => {
+                const grid = document.getElementById(containerId);
+                if (!grid) return;
+                if (toolList.length === 0) grid.innerHTML = `<p class="col-span-full text-center text-gray-500">No tools found.</p>`;
+                else grid.innerHTML = toolList.map(t => createToolCard(t, isMinimal)).join('');
+            };
+            
+            // --- VOTING & ACTIVITY ---
+            window.handleVote = (toolId, direction) => {
+                const tool = tools.find(t => t.id === toolId);
+                if (tool) {
+                    tool.votes += (direction === 'up' ? 1 : -1);
+                    saveData();
+                    applyFilters();
+                }
+            };
+            const trackActivity = (toolId) => {
+                if (!user.history.find(item => item.id === toolId)) {
+                    user.history.unshift({ id: toolId, date: new Date().toISOString() });
+                    if (user.history.length > 20) user.history.pop();
+                }
+                const tool = tools.find(t => t.id === toolId);
+                if (tool) tool.clicks++;
+                saveData();
+            };
+
+            // --- DETAIL PAGE & REVIEWS ---
+            const toolDetailPage = document.getElementById('tool-detail-page');
+            window.showToolDetail = (toolId) => {
+                const tool = tools.find(t => t.id === toolId);
+                if (!tool) return;
+                currentToolId = toolId;
+                lastPage = currentPage;
+                trackActivity(toolId);
+                
+                toolDetailPage.innerHTML = `
+                    <button onclick="goBack()" class="mb-8 text-cyan-400 hover:text-cyan-300">&larr; Back</button>
+                    <div id="tool-detail-content">
+                        <div class="flex flex-col md:flex-row items-start gap-8 mb-8">
+                            <div class="text-6xl">${tool.logo}</div>
+                            <div>
+                                <div class="flex items-center gap-4 mb-2"><h1 class="text-4xl font-bold">${tool.name}</h1>${getPricingBadge(tool.pricing)}</div>
+                                <div class="flex items-center gap-2">${createStarRating(tool.rating)}<span class="text-sm text-gray-500">(${tool.rating.toFixed(1)})</span></div>
+                            </div>
+                        </div>
+                        <p class="text-lg text-gray-600 dark:text-gray-300 mb-8">${tool.full_description}</p>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
+                            <div class="p-4 bg-green-50 dark:bg-green-900/50 rounded-lg"><h4 class="font-semibold text-green-800 dark:text-green-300 mb-2">Pros</h4><ul class="list-disc list-inside space-y-1 text-sm">${tool.pros.map(pro => `<li>${pro}</li>`).join('')}</ul></div>
+                            <div class="p-4 bg-red-50 dark:bg-red-900/50 rounded-lg"><h4 class="font-semibold text-red-800 dark:text-red-300 mb-2">Cons</h4><ul class="list-disc list-inside space-y-1 text-sm">${tool.cons.map(con => `<li>${con}</li>`).join('')}</ul></div>
+                        </div>
+                        <div class="flex flex-wrap gap-4 items-center">
+                            <a href="${tool.url}" target="_blank" rel="noopener noreferrer" class="inline-block bg-cyan-500 text-white font-bold py-3 px-6 rounded-lg hover:bg-cyan-600">Visit Official Site &rarr;</a>
+                            <button onclick="copyApiSnippet(${tool.id})" class="inline-block bg-gray-200 dark:bg-gray-700 font-bold py-3 px-6 rounded-lg hover:bg-gray-300 dark:hover:bg-gray-600">Copy API Snippet</button>
+                        </div>
+                        ${tool.demo ? `<div class="mt-8"><h4 class="font-semibold text-lg mb-2">Tool Demo</h4><div class="aspect-video rounded-lg overflow-hidden border dark:border-gray-700"><iframe class="w-full h-full" src="${tool.demo}" frameborder="0" allowfullscreen></iframe></div></div>` : ''}
+                    </div>
+                    <div class="mt-12">
+                        <h3 class="text-2xl font-bold mb-6">User Reviews & Comments</h3>
+                        <div class="p-6 rounded-lg bg-white dark:bg-gray-800/50 border dark:border-gray-700 mb-8">
+                            <h4 class="text-lg font-semibold mb-4">Leave a Review</h4>
+                            <form id="review-form">
+                                <div class="mb-4 star-rating">
+                                    <input type="radio" id="5-stars" name="rating" value="5" required/><label for="5-stars">★</label>
+                                    <input type="radio" id="4-stars" name="rating" value="4" /><label for="4-stars">★</label>
+                                    <input type="radio" id="3-stars" name="rating" value="3" /><label for="3-stars">★</label>
+                                    <input type="radio" id="2-stars" name="rating" value="2" /><label for="2-stars">★</label>
+                                    <input type="radio" id="1-star" name="rating" value="1" /><label for="1-star">★</label>
+                                </div>
+                                <textarea id="review-text" rows="4" required class="w-full p-2 bg-gray-50 dark:bg-gray-700 border-gray-300 dark:border-gray-600 rounded-md" placeholder="Share your experience..."></textarea>
+                                <button type="submit" class="mt-4 bg-cyan-500 text-white font-bold py-2 px-4 rounded-lg hover:bg-cyan-600">Submit Review</button>
+                            </form>
+                        </div>
+                        <div id="reviews-list" class="space-y-6"></div>
+                    </div>
+                    <div class="mt-16">
+                        <h3 class="text-2xl font-bold mb-6">You Might Also Like</h3>
+                        <div id="suggested-tools" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+                    </div>`;
+                
+                renderReviews(toolId);
+                renderSuggestedTools(tool);
+                showPage('tool-detail');
+                document.getElementById('review-form').addEventListener('submit', handleReviewSubmit);
+            };
+
+            window.copyApiSnippet = (toolId) => {
+                const tool = tools.find(t => t.id === toolId);
+                if (navigator.clipboard) {
+                    navigator.clipboard.writeText(tool.apiSnippet).then(() => alert('API snippet copied!'));
+                }
+            };
+
+            const handleReviewSubmit = (e) => {
+                e.preventDefault();
+                const tool = tools.find(t => t.id === currentToolId);
+                if (!tool) return;
+                const ratingInput = document.querySelector('input[name="rating"]:checked');
+                if(!ratingInput) { alert("Please select a star rating."); return; }
+                
+                tool.reviews.unshift({
+                    name: user.name, rating: parseInt(ratingInput.value),
+                    text: document.getElementById('review-text').value,
+                });
+                
+                // Recalculate average rating
+                const totalRating = tool.reviews.reduce((sum, r) => sum + r.rating, 0);
+                tool.rating = totalRating / tool.reviews.length;
+
+                saveData();
+                showToolDetail(currentToolId); // Re-render to show new review and updated rating
+            };
+            
+            const renderReviews = (toolId) => {
+                const tool = tools.find(t => t.id === toolId);
+                const reviewsList = document.getElementById('reviews-list');
+                if (!tool || tool.reviews.length === 0) reviewsList.innerHTML = '<p class="text-gray-500">No reviews yet. Be the first!</p>';
+                else reviewsList.innerHTML = tool.reviews.map(r => `<div class="p-6 rounded-lg bg-white dark:bg-gray-800 border dark:border-gray-700"><div class="flex items-center justify-between mb-2"><p class="font-semibold">${r.name}</p>${createStarRating(r.rating)}</div><p class="text-gray-600 dark:text-gray-400">${r.text}</p></div>`).join('');
+            };
+
+            const renderSuggestedTools = (currentTool) => {
+                const suggestions = tools.filter(t => t.category === currentTool.category && t.id !== currentTool.id).slice(0, 3);
+                renderGrid('suggested-tools', suggestions);
+            };
+            
+            // --- FILTERS & SORTING ---
+            const directoryControls = ['filter-category', 'filter-pricing', 'filter-model', 'sort-by', 'directory-search'];
+            const applyFilters = () => {
+                const filters = {
+                    category: document.getElementById('filter-category').value,
+                    pricing: document.getElementById('filter-pricing').value,
+                    model: document.getElementById('filter-model').value,
+                    sortBy: document.getElementById('sort-by').value,
+                    term: document.getElementById('directory-search').value.toLowerCase(),
+                };
+                let filtered = tools.filter(t => 
+                    (filters.category === 'all' || t.category === filters.category) &&
+                    (filters.pricing === 'all' || t.pricing === filters.pricing) &&
+                    (filters.model === 'all' || t.model === filters.model) &&
+                    (t.name.toLowerCase().includes(filters.term) || t.description.toLowerCase().includes(filters.term) || t.tags.some(tag => tag.includes(filters.term)))
+                );
+                
+                const sortFunctions = {
+                    rating_desc: (a,b) => b.rating - a.rating, rating_asc: (a,b) => a.rating - b.rating,
+                    name_asc: (a,b) => a.name.localeCompare(b.name), name_desc: (a,b) => b.name.localeCompare(a.name),
+                    newest: (a, b) => new Date(b.dateAdded) - new Date(a.dateAdded),
+                    popular: (a, b) => b.votes - a.votes,
+                };
+                if(sortFunctions[filters.sortBy]) filtered.sort(sortFunctions[filters.sortBy]);
+                renderGrid('tools-grid', filtered);
+            };
+            directoryControls.forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.addEventListener(el.tagName === 'INPUT' ? 'input' : 'change', applyFilters);
+            });
+            document.getElementById('home-search').addEventListener('keypress', (e) => {
+                if(e.key === 'Enter') {
+                    document.getElementById('directory-search').value = e.target.value;
+                    showPage('directory');
+                    applyFilters();
+                }
+            });
+
+            // --- PAGE RENDERERS ---
+            const renderAccountPage = () => {
+                document.getElementById('user-greeting').textContent = `Welcome, ${user.name}!`;
+                document.getElementById('user-name-input').value = user.name === 'Guest' ? '' : user.name;
+                const bookmarkedTools = tools.filter(t => user.bookmarks.includes(t.id));
+                document.getElementById('account-bookmarks-list').innerHTML = bookmarkedTools.map(t => createToolCard(t, true)).join('') || '<p class="text-sm text-gray-500">No bookmarks yet.</p>';
+                
+                const historyTools = user.history.map(h => tools.find(t => t.id === h.id)).filter(Boolean);
+                document.getElementById('activity-history-list').innerHTML = historyTools.map(t => `<div class="text-sm p-1">${createToolCard(t,true)}</div>`).join('') || '<p class="text-sm text-gray-500">No activity yet.</p>';
+
+                const bookmarkedCategories = [...new Set(bookmarkedTools.map(t => t.category))];
+                let recommendations = [];
+                if(bookmarkedCategories.length > 0) {
+                    recommendations = tools.filter(t => bookmarkedCategories.includes(t.category) && !user.bookmarks.includes(t.id)).slice(0, 4);
+                } else {
+                    recommendations = tools.sort((a,b) => b.rating - a.rating).slice(0, 4);
+                }
+                renderGrid('recommendations-grid', recommendations);
+            };
+
+            const renderAnalyticsPage = () => {
+                const renderChart = (containerId, data, label) => {
+                    const container = document.getElementById(containerId);
+                    const max = Math.max(...data.map(d => d.value));
+                    container.innerHTML = data.map(d => `
+                        <div class="text-sm">
+                            <div class="flex justify-between mb-1"><span class="font-bold">${d.name}</span><span>${d.value} ${label}</span></div>
+                            <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-4 chart-bar" style="--bar-width: ${d.value / max * 100}%"></div>
+                        </div>`).join('');
+                };
+                const popular = [...tools].sort((a, b) => b.votes - a.votes).slice(0, 5).map(t => ({name: t.name, value: t.votes}));
+                const clicked = [...tools].sort((a, b) => b.clicks - a.clicks).slice(0, 5).map(t => ({name: t.name, value: t.clicks}));
+                renderChart('popular-tools-chart', popular, 'Votes');
+                renderChart('clicked-tools-chart', clicked, 'Clicks');
+            };
+
+            const renderHomePage = () => {
+                renderGrid('featured-tools', tools.filter(t => t.rating > 4.7).slice(0, 4));
+                const trending = [...tools].sort((a, b) => b.votes - a.votes).slice(0, 8);
+                document.getElementById('trending-tools-carousel').innerHTML = trending.map(tool => `<div class="carousel-item">${createToolCard(tool)}</div>`).join('');
+                const recent = [...tools].sort((a, b) => new Date(b.dateAdded) - new Date(a.dateAdded)).slice(0, 6);
+                renderGrid('recently-added-tools', recent);
+            };
+            const renderHostingPage = () => renderGrid('hosting-grid', tools.filter(t => ['Hosting', 'Domain'].includes(t.category)));
+
+            // --- INITIAL PAGE LOAD ---
+            const init = () => {
+                loadData();
+                
+                const populateSelect = (id, options, defaultLabel) => {
+                    const select = document.getElementById(id);
+                    select.innerHTML = `<option selected value="all">${defaultLabel}</option>` + options.map(o => `<option value="${o}">${o}</option>`).join('');
+                };
+                populateSelect('filter-category', [...new Set(tools.map(t => t.category))].sort(), 'All Categories');
+                populateSelect('filter-model', [...new Set(tools.map(t => t.model))].sort(), 'All Models');
+                document.getElementById('filter-pricing').innerHTML = `<option selected value="all">All Pricing</option><option value="Free">Free</option><option value="Paid">Paid</option><option value="Freemium">Freemium</option>`;
+                document.getElementById('sort-by').innerHTML = `<option value="rating_desc">Sort: Highest Rated</option><option value="popular">Sort: Most Popular</option><option value="newest">Sort: Newest</option><option value="name_asc">Sort: Name (A-Z)</option>`;
+
+                const compareOptions = `<option value="">Select Tool</option>` + tools.map(t => `<option value="${t.id}">${t.name}</option>`).join('');
+                ['compare-tool-1', 'compare-tool-2', 'compare-tool-3'].forEach(id => {
+                    const el = document.getElementById(id);
+                    el.innerHTML = compareOptions;
+                    el.addEventListener('change', (e) => {
+                        const tool = tools.find(t => t.id == e.target.value);
+                        document.getElementById(`${id}-details`).innerHTML = tool ? createToolCard(tool) : '';
+                    });
+                });
+
+                renderHomePage();
+                renderHostingPage();
+                applyFilters();
+                showPage('home');
+            };
+
+            init();
+        });
+    </script>
+</body>
+</html>
+
